@@ -103,3 +103,8 @@ export const languages: Language[] = [
   moreZerosThanOnes,
   evenZeros,
 ]
+
+// look up a language by id, falling back to the first one
+export function findLanguage(id: string): Language {
+  return languages.find((l) => l.id === id) ?? languages[0]
+}

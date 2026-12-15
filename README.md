@@ -7,6 +7,17 @@ Pick a language, a pumping length `p` and a string `w`, and the app tries every 
 - If **every** split fails for some `i`, then `w` is a counterexample and the language is not regular.
 - If **some** split survives every `i`, then `w` does not prove anything.
 
+## Play the Game
+
+The second tab turns the proof into a game against an adversary:
+
+1. The adversary picks `p` (3 to 6).
+2. You pick `w`. It has to be in L and at least `p` long.
+3. The adversary picks the split `x y z` that survives the most values of `i`.
+4. You pick `i` from 0 to 5. If `x y^i z` is not in L, you win.
+
+There is a score counter, a "New round" button and a hint button that shows the standard `w` for each language.
+
 ## Languages
 
 - `0^n 1^n`

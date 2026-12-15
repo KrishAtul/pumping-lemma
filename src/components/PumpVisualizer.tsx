@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion'
 import type { Split } from '../logic/types'
@@ -52,6 +53,8 @@ interface Props {
 
 function PumpVisualizer({ split, i }: Props) {
   const transition = useSmoothTransition()
+  // each visualizer gets its own group so two of them on the page never share tiles
+  const groupId = useId()
   const yStart = split.x.length
   const zStart = yStart + split.y.length
   const totalLength = split.x.length + split.y.length * i + split.z.length
@@ -60,7 +63,7 @@ function PumpVisualizer({ split, i }: Props) {
   const copies = Array.from({ length: i }, (_, k) => k)
 
   return (
-    <LayoutGroup id="pump-tiles">
+    <LayoutGroup id={groupId}>
       <div
         className={totalLength > 30 ? 'tiles tiles-small' : 'tiles'}
         role="img"
