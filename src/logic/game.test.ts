@@ -8,12 +8,13 @@ import {
   getPhase,
   hintFor,
   pickP,
+  pickPFor,
   playerWon,
   survivalCount,
 } from './game'
 import type { GameState } from './game'
-import { evenZeros, languages, palindromes, zeroNOneN } from './languages'
-import { analyzeAll } from './pumping'
+import { evenZeros, languages, palindromes, squareZeros, zeroNOneN } from './languages'
+import { MAX_W_LENGTH, analyzeAll } from './pumping'
 
 describe('pickP', () => {
   it('stays between 3 and 6', () => {
@@ -29,6 +30,26 @@ describe('pickP', () => {
   it('can give every value in the range', () => {
     const seen = new Set([0, 0.25, 0.5, 0.75].map((r) => pickP(() => r)))
     expect([...seen].sort()).toEqual([3, 4, 5, 6])
+  })
+})
+
+describe('pickPFor', () => {
+  it('keeps the hinted w within the length limit for every language', () => {
+    for (const lang of languages) {
+      for (const r of [0, 0.3, 0.6, 0.9999]) {
+        const p = pickPFor(lang, () => r)
+        expect(p).toBeGreaterThanOrEqual(GAME_MIN_P)
+        expect(hintFor(lang, p).w.length, `${lang.name} p = ${p}`).toBeLessThanOrEqual(MAX_W_LENGTH)
+      }
+    }
+  })
+
+  it('stops at p = 5 for 0^(n^2) because 6² = 36 is too long', () => {
+    expect(pickPFor(squareZeros, () => 0.9999)).toBe(5)
+  })
+
+  it('still uses the full range when the w is short', () => {
+    expect(pickPFor(zeroNOneN, () => 0.9999)).toBe(GAME_MAX_P)
   })
 })
 

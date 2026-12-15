@@ -39,4 +39,4 @@ export interface SplitAnalysis {
 export type Verdict = 'ALL_SPLITS_FAIL' | 'SOME_SPLIT_SURVIVES'
 
 // Things that can be wrong with the input before we even start
-export type InputProblem = 'BAD_P' | 'W_TOO_SHORT' | 'W_NOT_IN_L'
+export type InputProblem = 'BAD_P' | 'W_TOO_SHORT' | 'W_TOO_LONG' | 'W_NOT_IN_L'

@@ -7,10 +7,11 @@ import {
   gameReducer,
   getPhase,
   hintFor,
-  pickP,
+  pickPFor,
   playerWon,
 } from '../logic/game'
 import { findLanguage, languages } from '../logic/languages'
+import { MAX_W_LENGTH } from '../logic/pumping'
 import type { InputProblem } from '../logic/types'
 import Part from './Part'
 import PumpedText from './PumpedText'
@@ -37,7 +38,7 @@ const GOLDEN_RULES = [
 
 function GameTab() {
   const [state, dispatch] = useReducer(gameReducer, languages[0].id, (id) =>
-    createGame(id, pickP()),
+    createGame(id, pickPFor(findLanguage(id))),
   )
   // which round the hint was opened in, so it closes on a new round
   const [hintRound, setHintRound] = useState<number | null>(null)
@@ -60,7 +61,11 @@ function GameTab() {
       case 'BAD_P':
         return 'p is not valid. Start a new round.'
       case 'W_TOO_SHORT':
-        return `|w| = ${state.wText.length}, but it has to be at least p = ${state.p}.`
+        return state.wText === ''
+          ? `Type a string first. It needs at least p = ${state.p} characters.`
+          : `|w| = ${state.wText.length}, but it has to be at least p = ${state.p}.`
+      case 'W_TOO_LONG':
+        return `|w| = ${state.wText.length} is over the limit of ${MAX_W_LENGTH} characters.`
       case 'W_NOT_IN_L':
         return state.wText === '' ? 'Type a string first.' : 'w is not in L. Pick a string from the language.'
     }
@@ -80,7 +85,11 @@ function GameTab() {
             <select
               id={langSelectId}
               value={lang.id}
-              onChange={(e) => dispatch({ type: 'SET_LANGUAGE', langId: e.target.value, p: pickP() })}
+              onChange={(e) => dispatch({
+                  type: 'SET_LANGUAGE',
+                  langId: e.target.value,
+                  p: pickPFor(findLanguage(e.target.value)),
+                })}
             >
               {languages.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -123,7 +132,7 @@ function GameTab() {
           <button
             type="button"
             className="btn"
-            onClick={() => dispatch({ type: 'NEW_ROUND', p: pickP() })}
+            onClick={() => dispatch({ type: 'NEW_ROUND', p: pickPFor(lang) })}
           >
             New round
           </button>
@@ -163,7 +172,7 @@ function GameTab() {
               className="mono"
               spellCheck={false}
               autoComplete="off"
-              maxLength={60}
+              maxLength={MAX_W_LENGTH}
               placeholder="type w here"
               value={state.wText}
               readOnly={phase !== 'PICK_W'}
@@ -181,10 +190,18 @@ function GameTab() {
               {showHint ? 'Hide hint' : 'Hint'}
             </button>
           </form>
-          <p className="hint">|w| = {state.wText.length}</p>
+          <p className="hint">
+          |w| = {state.wText.length} (at most {MAX_W_LENGTH})
+        </p>
 
           <ul className="warnings" aria-live="polite">
-            {state.problems.map((problem) => (
+            {state.problems
+            // for an empty w one "type a string" message is enough
+            .filter(
+              (problem) =>
+                !(state.wText === '' && problem === 'W_NOT_IN_L' && state.problems.includes('W_TOO_SHORT')),
+            )
+            .map((problem) => (
               <li key={problem} className="warning">
                 ⚠ {messageFor(problem)}
               </li>
@@ -318,7 +335,7 @@ function GameTab() {
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => dispatch({ type: 'NEW_ROUND', p: pickP() })}
+                    onClick={() => dispatch({ type: 'NEW_ROUND', p: pickPFor(lang) })}
                   >
                     New round
                   </button>

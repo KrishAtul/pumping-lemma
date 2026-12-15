@@ -1,5 +1,8 @@
 import type { InputProblem, Language, PumpResult, Split, SplitAnalysis, Verdict } from './types'
 
+// Longest w we allow anywhere in the app, so the table and tiles stay readable
+export const MAX_W_LENGTH = 30
+
 // Checks w and p before we try any splits. An empty list means all good.
 export function checkInput(w: string, p: number, lang: Language): InputProblem[] {
   const problems: InputProblem[] = []
@@ -8,6 +11,10 @@ export function checkInput(w: string, p: number, lang: Language): InputProblem[]
     problems.push('BAD_P')
   } else if (w.length < p) {
     problems.push('W_TOO_SHORT')
+  }
+
+  if (w.length > MAX_W_LENGTH) {
+    problems.push('W_TOO_LONG')
   }
 
   if (!lang.isMember(w)) {

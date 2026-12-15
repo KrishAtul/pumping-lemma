@@ -13,6 +13,9 @@ interface Props {
   onWChange: (value: string) => void
   onAutoFill: () => void
   canAutoFill: boolean
+  // shown under the button when the standard w would be too long
+  autoFillNote: string | null
+  maxLength: number
   problems: InputProblem[]
 }
 
@@ -28,7 +31,11 @@ function Controls(props: Props) {
       case 'BAD_P':
         return `p has to be a whole number from ${minP} to ${maxP}.`
       case 'W_TOO_SHORT':
-        return `|w| = ${w.length} is shorter than p = ${pText}. The lemma only talks about strings with |w| ≥ p.`
+        return w === ''
+          ? `w is empty. It needs at least p = ${pText} characters.`
+          : `|w| = ${w.length} is shorter than p = ${pText}. The lemma only talks about strings with |w| ≥ p.`
+      case 'W_TOO_LONG':
+        return `|w| = ${w.length} is over the limit of ${props.maxLength} characters.`
       case 'W_NOT_IN_L':
         return w === ''
           ? 'w is empty. Type a string or press "Auto-fill w".'
@@ -81,6 +88,7 @@ function Controls(props: Props) {
               className="mono"
               spellCheck={false}
               autoComplete="off"
+              maxLength={props.maxLength}
               value={w}
               onChange={(e) => props.onWChange(e.target.value)}
             />
@@ -93,16 +101,22 @@ function Controls(props: Props) {
               Auto-fill w
             </button>
           </div>
-          <p className="hint">|w| = {w.length}</p>
+          <p className="hint">
+            |w| = {w.length} (at most {props.maxLength})
+          </p>
+          {props.autoFillNote && <p className="hint">{props.autoFillNote}</p>}
         </div>
       </div>
 
       <ul className="warnings" aria-live="polite">
-        {problems.map((problem) => (
-          <li key={problem} className="warning">
-            ⚠ {messageFor(problem)}
-          </li>
-        ))}
+        {problems
+          // for an empty w one "w is empty" message is enough
+          .filter((problem) => !(w === '' && problem === 'W_NOT_IN_L' && problems.includes('W_TOO_SHORT')))
+          .map((problem) => (
+            <li key={problem} className="warning">
+              ⚠ {messageFor(problem)}
+            </li>
+          ))}
       </ul>
     </section>
   )

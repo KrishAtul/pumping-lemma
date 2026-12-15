@@ -41,6 +41,17 @@ describe('checkInput', () => {
     expect(checkInput('0', 4, evenZeros)).toEqual(['W_TOO_SHORT', 'W_NOT_IN_L'])
   })
 
+  it('complains when w is longer than the limit', () => {
+    const w = '0'.repeat(16) + '1'.repeat(16)
+    expect(checkInput(w, 4, zeroNOneN)).toEqual(['W_TOO_LONG'])
+  })
+
+  it('handles an empty w', () => {
+    // the empty string is in 0^n 1^n, it is just too short
+    expect(checkInput('', 1, zeroNOneN)).toEqual(['W_TOO_SHORT'])
+    expect(checkInput('', 1, evenZeros)).toEqual(['W_TOO_SHORT'])
+  })
+
   it('complains about a bad p', () => {
     expect(checkInput('0011', 0, zeroNOneN)).toEqual(['BAD_P'])
     expect(checkInput('0011', 2.5, zeroNOneN)).toEqual(['BAD_P'])

@@ -5,8 +5,8 @@ import RulesPanel from './RulesPanel'
 import SplitDetail from './SplitDetail'
 import SplitsTable from './SplitsTable'
 import VerdictBanner from './VerdictBanner'
-import { findLanguage, languages } from '../logic/languages'
-import { analyzeAll, checkInput, getAllSplits } from '../logic/pumping'
+import { findLanguage, languages, largestFittingP } from '../logic/languages'
+import { MAX_W_LENGTH, analyzeAll, checkInput, getAllSplits } from '../logic/pumping'
 import type { InputProblem } from '../logic/types'
 
 const MIN_P = 1
@@ -34,6 +34,14 @@ function ExploreTab() {
   const pIsValid = pText.trim() !== '' && Number.isInteger(p) && p >= MIN_P && p <= MAX_P
 
   const problems: InputProblem[] = pIsValid ? checkInput(w, p, lang) : ['BAD_P']
+
+  // the standard w for this p, if it fits in the length limit
+  const suggestion = pIsValid ? lang.suggestW(p) : null
+  const suggestionFits = suggestion !== null && suggestion.length <= MAX_W_LENGTH
+  const autoFillNote =
+    suggestion !== null && !suggestionFits
+      ? `The standard w for p = ${p} has ${suggestion.length} characters, over the limit. Use p ≤ ${largestFittingP(lang, MIN_P, MAX_P, MAX_W_LENGTH)} to auto-fill.`
+      : null
   const inputOk = problems.length === 0
 
   // only work out all the splits when the input makes sense
@@ -50,9 +58,10 @@ function ExploreTab() {
   function changeLanguage(id: string) {
     setLangId(id)
     setSelected(0)
-    // give a good w for the new language straight away
+    // give a good w for the new language straight away, if it fits
     if (pIsValid) {
-      setW(findLanguage(id).suggestW(p))
+      const next = findLanguage(id).suggestW(p)
+      if (next.length <= MAX_W_LENGTH) setW(next)
     }
   }
 
@@ -68,8 +77,8 @@ function ExploreTab() {
   }
 
   function autoFill() {
-    if (pIsValid) {
-      setW(lang.suggestW(p))
+    if (suggestion !== null && suggestionFits) {
+      setW(suggestion)
       setSelected(0)
     }
   }
@@ -98,7 +107,9 @@ function ExploreTab() {
           w={w}
           onWChange={changeW}
           onAutoFill={autoFill}
-          canAutoFill={pIsValid}
+          canAutoFill={suggestionFits}
+          autoFillNote={autoFillNote}
+          maxLength={MAX_W_LENGTH}
           problems={problems}
         />
         <RulesPanel maxI={MAX_I} />

@@ -2,13 +2,14 @@ import { useEffect, useId, useState } from 'react'
 import { motion } from 'framer-motion'
 import { accepts, evenZerosDfa, findFirstRepeat, isBinary, loopSplit, runDfa } from '../logic/dfa'
 import type { Symbol01 } from '../logic/dfa'
+import { MAX_W_LENGTH } from '../logic/pumping'
 import Part from './Part'
 import PumpedText from './PumpedText'
 import { useSmoothTransition } from './motion'
 
 const dfa = evenZerosDfa
 const P = dfa.states.length
-const MAX_LENGTH = 16
+const MAX_LENGTH = MAX_W_LENGTH
 const STEP_MS = 800
 const R = 34
 

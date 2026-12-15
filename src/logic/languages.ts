@@ -104,6 +104,15 @@ export const languages: Language[] = [
   evenZeros,
 ]
 
+// The biggest p in [minP, maxP] whose suggested w still fits in maxLength.
+// For example 0ⁿ² needs p² characters, so with a limit of 30 it stops at p = 5.
+export function largestFittingP(lang: Language, minP: number, maxP: number, maxLength: number): number {
+  for (let p = maxP; p > minP; p--) {
+    if (lang.suggestW(p).length <= maxLength) return p
+  }
+  return minP
+}
+
 // look up a language by id, falling back to the first one
 export function findLanguage(id: string): Language {
   return languages.find((l) => l.id === id) ?? languages[0]

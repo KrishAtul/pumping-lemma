@@ -5,8 +5,8 @@
 //   4. you pick i, and you win if x y^i z falls out of L
 // Everything here is pure so it can be tested without React.
 
-import { findLanguage } from './languages'
-import { analyzeSplit, checkInput, getAllSplits } from './pumping'
+import { findLanguage, largestFittingP } from './languages'
+import { MAX_W_LENGTH, analyzeSplit, checkInput, getAllSplits } from './pumping'
 import type { InputProblem, Language, SplitAnalysis } from './types'
 
 export const GAME_MIN_P = 3
@@ -14,9 +14,16 @@ export const GAME_MAX_P = 6
 export const GAME_MAX_I = 5
 
 // rng gives a number in [0, 1), same as Math.random. Passing it in makes testing easy.
-export function pickP(rng: () => number = Math.random): number {
-  const count = GAME_MAX_P - GAME_MIN_P + 1
+// maxP lets us keep p small enough that the standard w fits in the length limit.
+export function pickP(rng: () => number = Math.random, maxP = GAME_MAX_P): number {
+  const top = Math.max(GAME_MIN_P, Math.min(maxP, GAME_MAX_P))
+  const count = top - GAME_MIN_P + 1
   return GAME_MIN_P + Math.min(count - 1, Math.floor(rng() * count))
+}
+
+// the adversary's p for this language, never so big that the hinted w is too long
+export function pickPFor(lang: Language, rng: () => number = Math.random): number {
+  return pickP(rng, largestFittingP(lang, GAME_MIN_P, GAME_MAX_P, MAX_W_LENGTH))
 }
 
 // how many values of i keep the pumped string inside L
