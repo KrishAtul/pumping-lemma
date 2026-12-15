@@ -1,4 +1,21 @@
-import type { Language, PumpResult, Split, SplitAnalysis, Verdict } from './types'
+import type { InputProblem, Language, PumpResult, Split, SplitAnalysis, Verdict } from './types'
+
+// Checks w and p before we try any splits. An empty list means all good.
+export function checkInput(w: string, p: number, lang: Language): InputProblem[] {
+  const problems: InputProblem[] = []
+
+  if (!Number.isInteger(p) || p < 1) {
+    problems.push('BAD_P')
+  } else if (w.length < p) {
+    problems.push('W_TOO_SHORT')
+  }
+
+  if (!lang.isMember(w)) {
+    problems.push('W_NOT_IN_L')
+  }
+
+  return problems
+}
 
 // Every way to write w = xyz with |y| >= 1 and |xy| <= p.
 // start is where y begins and end is where y stops (end is not included).
