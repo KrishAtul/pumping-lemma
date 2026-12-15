@@ -183,7 +183,8 @@ function SplitRow({ w, split, p, editable, onSplitChange }: Omit<Props, 'i'>) {
   function onPointerDown(e: PointerEvent<HTMLButtonElement>) {
     // stop the browser from selecting text while we drag
     e.preventDefault()
-    e.currentTarget.focus()
+    // focus it for the arrow keys, but without the keyboard focus ring
+    e.currentTarget.focus({ focusVisible: false })
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
