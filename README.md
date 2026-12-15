@@ -18,6 +18,10 @@ The second tab turns the proof into a game against an adversary:
 
 There is a score counter, a "New round" button and a hint button that shows the standard `w` for each language.
 
+## DFA View
+
+The third tab shows where the lemma comes from (the pigeonhole idea). It draws a 4-state DFA for strings with an even number of 0s and steps through any input you type with Play, Step and Reset. Once a state is visited twice, that state is `qi`, the loop is `y`, the part before it is `x` and the rest is `z`. Below it, `xz`, `xyz` and `xyyz` are run through the same DFA to show they all end in the same state.
+
 ## Languages
 
 - { 0ⁿ1ⁿ | n ≥ 0 }
