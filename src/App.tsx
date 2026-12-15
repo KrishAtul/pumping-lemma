@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { slideIn } from './animations/animations'
 import DfaTab from './components/DfaTab'
 import ExploreTab from './components/ExploreTab'
 import GameTab from './components/GameTab'
@@ -20,6 +21,17 @@ function TabBody({ id }: { id: string }) {
 
 function App() {
   const [activeTab, setActiveTab] = useState('explore')
+  const panels = useRef<Record<string, HTMLDivElement | null>>({})
+  const lastTab = useRef(activeTab)
+
+  // fade the new tab in, sliding from the side we moved towards
+  useLayoutEffect(() => {
+    const before = TABS.findIndex((t) => t.id === lastTab.current)
+    const after = TABS.findIndex((t) => t.id === activeTab)
+    lastTab.current = activeTab
+    const panel = panels.current[activeTab]
+    if (before !== after && panel) slideIn(panel, after > before ? 40 : -40)
+  }, [activeTab])
 
   // all tabs stay mounted so switching back keeps what you typed
   return (
@@ -34,6 +46,9 @@ function App() {
             role="tabpanel"
             aria-labelledby={`tab-${tab.id}`}
             hidden={tab.id !== activeTab}
+            ref={(el) => {
+              panels.current[tab.id] = el
+            }}
           >
             <TabBody id={tab.id} />
           </div>

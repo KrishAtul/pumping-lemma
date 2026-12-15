@@ -1,6 +1,5 @@
 import { useId, useReducer, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import {
   GAME_MAX_I,
   createGame,
@@ -15,8 +14,7 @@ import { MAX_W_LENGTH } from '../logic/pumping'
 import type { InputProblem } from '../logic/types'
 import Part from './Part'
 import PumpedText from './PumpedText'
-import PumpVisualizer from './PumpVisualizer'
-import { useSmoothTransition } from './motion'
+import StringVisualizer from './StringVisualizer'
 
 const I_VALUES = Array.from({ length: GAME_MAX_I + 1 }, (_, i) => i)
 
@@ -42,7 +40,6 @@ function GameTab() {
   )
   // which round the hint was opened in, so it closes on a new round
   const [hintRound, setHintRound] = useState<number | null>(null)
-  const transition = useSmoothTransition()
   const langSelectId = useId()
   const wInputId = useId()
 
@@ -102,18 +99,10 @@ function GameTab() {
 
           <div className="adversary-p" aria-live="polite">
             <span className="adversary-p-label">Round {state.round}: the adversary picks</span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={`${state.round}-${state.p}`}
-                className="adversary-p-value mono"
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.6 }}
-                transition={transition}
-              >
-                p = {state.p}
-              </motion.span>
-            </AnimatePresence>
+            {/* new key each round, so the pop animation plays again */}
+            <span key={`${state.round}-${state.p}`} className="adversary-p-value mono anim-pop">
+              p = {state.p}
+            </span>
           </div>
         </section>
 
@@ -208,38 +197,30 @@ function GameTab() {
             ))}
           </ul>
 
-          <AnimatePresence initial={false}>
-            {showHint && (
-              <motion.div
-                className="hint-box"
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={transition}
-              >
-                <dl className="hint-list">
-                  <dt>Choose</dt>
-                  <dd>{hint.choose}</dd>
-                  <dt>Pump</dt>
-                  <dd>{hint.pump}</dd>
-                  <dt>Result</dt>
-                  <dd>{hint.result}</dd>
-                </dl>
-                <p>
-                  For p = {state.p} that is <span className="mono hint-w">{hint.w}</span>
-                </p>
-                {phase === 'PICK_W' && (
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => dispatch({ type: 'SET_W', w: hint.w })}
-                  >
-                    Use this w
-                  </button>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {showHint && (
+            <div className="hint-box anim-fade-slide">
+              <dl className="hint-list">
+                <dt>Choose</dt>
+                <dd>{hint.choose}</dd>
+                <dt>Pump</dt>
+                <dd>{hint.pump}</dd>
+                <dt>Result</dt>
+                <dd>{hint.result}</dd>
+              </dl>
+              <p>
+                For p = {state.p} that is <span className="mono hint-w">{hint.w}</span>
+              </p>
+              {phase === 'PICK_W' && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => dispatch({ type: 'SET_W', w: hint.w })}
+                >
+                  Use this w
+                </button>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="card golden" aria-labelledby="golden-title">
@@ -262,7 +243,12 @@ function GameTab() {
             x = <Part text={adversary.split.x} kind="x" />, y ={' '}
             <Part text={adversary.split.y} kind="y" />, z = <Part text={adversary.split.z} kind="z" />
           </p>
-          <PumpVisualizer split={adversary.split} i={state.chosenI ?? 1} />
+          <StringVisualizer
+            w={adversary.split.x + adversary.split.y + adversary.split.z}
+            split={adversary.split}
+            i={state.chosenI ?? 1}
+            p={state.p}
+          />
 
           <h3 className="pick-i-title">Your move: pick i</h3>
           <div className="i-buttons" role="group" aria-label="Pick i">
@@ -279,70 +265,62 @@ function GameTab() {
             ))}
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            {chosen && (
-              <motion.div
-                key={chosen.i}
-                className="game-result"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={transition}
+          {chosen && (
+            // a new key for each i, so the entry animation plays again
+            <div key={chosen.i} className="game-result anim-fade-slide">
+              <p className={chosen.inLanguage ? 'pump-line in' : 'pump-line out'}>
+                <span className="mono">
+                  x y<sup>{chosen.i}</sup> z =
+                </span>{' '}
+                <PumpedText split={adversary.split} i={chosen.i} compact={chosen.string.length > 36} />{' '}
+                <b>{chosen.inLanguage ? '✓ in L' : '✗ not in L'}</b>
+              </p>
+
+              <div
+                className={won ? 'verdict verdict-win' : 'verdict verdict-survive'}
+                role="status"
               >
-                <p className={chosen.inLanguage ? 'pump-line in' : 'pump-line out'}>
-                  <span className="mono">
-                    x y<sup>{chosen.i}</sup> z =
-                  </span>{' '}
-                  <PumpedText split={adversary.split} i={chosen.i} compact={chosen.string.length > 36} />{' '}
-                  <b>{chosen.inLanguage ? '✓ in L' : '✗ not in L'}</b>
-                </p>
+                <span className="verdict-icon" aria-hidden="true">
+                  {won ? '★' : '!'}
+                </span>
+                <div>
+                  {won
+                    ? 'You win, the language is not regular'
+                    : 'The adversary survived, try another i or another w'}
+                  {won && (
+                    <small className="verdict-note">
+                      You beat p = {state.p}. The proof works because the same kind of w wins for
+                      every p, so try a new round and win again.
+                    </small>
+                  )}
+                </div>
+              </div>
 
-                <div
-                  className={won ? 'verdict verdict-win' : 'verdict verdict-survive'}
-                  role="status"
+              <div className="game-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => dispatch({ type: 'TRY_ANOTHER_I' })}
                 >
-                  <span className="verdict-icon" aria-hidden="true">
-                    {won ? '★' : '!'}
-                  </span>
-                  <div>
-                    {won
-                      ? 'You win, the language is not regular'
-                      : 'The adversary survived, try another i or another w'}
-                    {won && (
-                      <small className="verdict-note">
-                        You beat p = {state.p}. The proof works because the same kind of w wins for
-                        every p, so try a new round and win again.
-                      </small>
-                    )}
-                  </div>
-                </div>
-
-                <div className="game-actions">
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => dispatch({ type: 'TRY_ANOTHER_I' })}
-                  >
-                    Try another i
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => dispatch({ type: 'TRY_ANOTHER_W' })}
-                  >
-                    Try another w
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => dispatch({ type: 'NEW_ROUND', p: pickPFor(lang) })}
-                  >
-                    New round
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  Try another i
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => dispatch({ type: 'TRY_ANOTHER_W' })}
+                >
+                  Try another w
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => dispatch({ type: 'NEW_ROUND', p: pickPFor(lang) })}
+                >
+                  New round
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>

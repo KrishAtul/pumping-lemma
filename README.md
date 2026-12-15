@@ -35,9 +35,12 @@ You cannot just double-click `index.html` or `dist/index.html`. The app is split
 - Pick one of six languages: { 0ⁿ1ⁿ | n ≥ 0 }, palindromes over {0, 1}, { ss | s ∈ {0, 1}* }, { 0ⁿ² | n ≥ 0 }, { 0ᵐ1ⁿ | m > n } and "even number of 0s" (a regular language, for comparison).
 - Choose p (1 to 12) and type w, or press "Auto-fill w" to get the standard w from the slides.
 - Warnings when w is empty, shorter than p, longer than 30 characters, or not in L.
-- A table with every split w = xyz where |y| ≥ 1 and |xy| ≤ p, the pumped string for i = 0 to 3, and a status badge.
-- A detail panel for one split showing x yⁱ z for i = 0 to 5, green when in L and red when not, with the first failing i marked.
-- Letter tiles that slide into the x, y and z groups, and copies of y that appear and disappear as you pump up and down.
+- An animated string view: w is a row of letter tiles, x in blue, y in orange and z in green. When you pick another split the tiles slide and change colour into their new group.
+- Two drag handles over the tiles to choose x, y and z yourself. They snap to the gaps between letters and keep |y| ≥ 1 and |xy| ≤ p: a handle pushed too far stops, shakes and shows a tooltip saying which rule it hit. A bracket over the first p letters is labelled "|xy| ≤ p". The handles also work with the arrow keys.
+- An i slider from 0 to 6. Moving it pops in extra copies of y one after another, or shrinks and fades them away, and the pumped string updates live. A chip next to it bounces for "in L" and shakes for "NOT in L".
+- "Run proof" plays the whole argument step by step: assume L is regular, take p, take w, then try every split, pump it with i = 0, 1, 2 and stamp a red cross on it when it breaks. When every split is broken a "Contradiction, NOT regular" banner pops up with a small burst. Play, Pause, Step, Stop and a speed choice (0.5× to 4×).
+- A table with every split w = xyz where |y| ≥ 1 and |xy| ≤ p, the pumped string for i = 0 to 3, and a status badge. The rows come in one by one when a new table is made.
+- A detail panel for one split showing x yⁱ z for i = 0 to 6, green when in L and red when not, with the first failing i marked.
 - A verdict banner: every split breaks (red) or some split survives (amber).
 - Opens on the trace from slide 9: w = 00001111, x = 0, y = 00, z = 01111, i = 2.
 
@@ -55,8 +58,10 @@ You cannot just double-click `index.html` or `dist/index.html`. The app is split
 
 **General**
 - Large fonts and strong colours for a projector. x, y and z always have the same three colours.
+- Light and dark theme, with a toggle in the header. The choice is saved in the browser (localStorage).
+- Tabs switch with a sliding underline and a fade-and-slide, buttons react to hover and press, and numbers roll when they change.
 - Works on phones and small screens.
-- Respects the "reduce motion" setting of the operating system.
+- Respects the "reduce motion" setting of the operating system: everything still works, it just appears in place without moving.
 
 ## Tech stack and why
 
@@ -65,7 +70,7 @@ You cannot just double-click `index.html` or `dist/index.html`. The app is split
 | Language | TypeScript (strict mode) |
 | UI | React 19 |
 | Build tool | Vite |
-| Animation | Framer Motion |
+| Animation | CSS animations and transitions, and the Web Animations API (no animation library) |
 | Tests | Vitest |
 | Hosting | GitHub Pages (static files, no server) |
 
@@ -80,8 +85,15 @@ Everything the app does is small and fast: splitting a string of at most 30 char
 
 The app has three tabs with a lot of state that changes together (the chosen language, p, w, the selected split, the current i, the game phase, the DFA step).
 
-- **Advantages:** React redraws the page from the state, so we never update the DOM by hand. TypeScript in strict mode catches mistakes before running the app, for example a missing case in a switch statement. Framer Motion gives smooth layout animations with very little code. The pumping logic is kept in plain functions with no React in them, so it is easy to test.
-- **Disadvantages:** needs Node.js and a build step, the page cannot be opened straight from disk, and the download is bigger than a hand-written page (about 135 KB compressed, mostly React and Framer Motion).
+- **Advantages:** React redraws the page from the state, so we never update the DOM by hand. TypeScript in strict mode catches mistakes before running the app, for example a missing case in a switch statement. The pumping logic is kept in plain functions with no React in them, so it is easy to test.
+- **Disadvantages:** needs Node.js and a build step, the page cannot be opened straight from disk, and the download is bigger than a hand-written page (about 90 KB compressed, mostly React).
+
+### Why no animation library
+
+All the movement is done with CSS keyframes and transitions plus `element.animate()` from the Web Animations API, which every modern browser has. The helpers are in `src/animations/animations.ts`.
+
+- **Advantages:** nothing extra to download (dropping Framer Motion took the page from about 135 KB to about 90 KB compressed), and we only ever animate `transform` and `opacity`, which the browser can do on the graphics card, so it stays smooth on a slow laptop. Turning motion off for "reduce motion" is one check in one file plus one CSS rule.
+- **Disadvantages:** some things a library does for free we had to write ourselves, for example sliding tiles to their new place (we remember where each tile was, let the page move it, then animate it back from the old spot: the "FLIP" trick).
 
 ### Other options we looked at
 
@@ -99,7 +111,7 @@ The app has three tabs with a lot of state that changes together (the chosen lan
 
 ## Limitations
 
-- The app only tests the w and the splits it is given. It tries every split of **your** w for **your** p and checks i = 0 to 5. It cannot decide whether a language is regular. No program can do that in general: for languages described by a grammar or a program, "is this language regular?" is an undecidable question. A red banner means "this w beats every split for this p", and a full proof still needs the argument for every p (which is why the slides write w in terms of p).
+- The app only tests the w and the splits it is given. It tries every split of **your** w for **your** p and checks i = 0 to 6. It cannot decide whether a language is regular. No program can do that in general: for languages described by a grammar or a program, "is this language regular?" is an undecidable question. A red banner means "this w beats every split for this p", and a full proof still needs the argument for every p (which is why the slides write w in terms of p).
 - An amber banner does not prove the language is regular. The pumping lemma is a necessary condition, not a sufficient one.
 - Only the six built-in languages are available, all over the alphabet {0, 1}. You cannot type in your own language.
 - Limits to keep the screen readable: p is 1 to 12 on the Explore tab and 3 to 6 in the game, w is at most 30 characters, and i is checked from 0 to 5.

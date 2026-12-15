@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import type { SplitAnalysis } from '../logic/types'
 import Part from './Part'
 import PumpedText from './PumpedText'
-import PumpVisualizer from './PumpVisualizer'
 import StatusBadge from './StatusBadge'
 
 // strings longer than this are shown in the short 0⁵ form
@@ -12,15 +10,17 @@ interface Props {
   analysis: SplitAnalysis
   index: number
   total: number
-  maxI: number
+  // which i the stage above is showing
+  i: number
+  onPickI: (i: number) => void
   onSelect: (index: number) => void
+  // the proof is running, so the buttons wait
+  locked: boolean
 }
 
-function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
-  // which i the tiles are showing right now
-  const [i, setI] = useState(2)
+// The chosen split with x y^i z written out for every i
+function SplitDetail({ analysis, index, total, i, onPickI, onSelect, locked }: Props) {
   const { split, results, firstFailingI } = analysis
-  const current = results.find((r) => r.i === i)
   const longW = split.x.length + split.y.length + split.z.length > LONG_STRING
 
   return (
@@ -34,7 +34,7 @@ function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
             type="button"
             className="btn btn-ghost"
             onClick={() => onSelect(index - 1)}
-            disabled={index === 0}
+            disabled={locked || index === 0}
             aria-label="Previous split"
           >
             ← Prev
@@ -43,7 +43,7 @@ function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
             type="button"
             className="btn btn-ghost"
             onClick={() => onSelect(index + 1)}
-            disabled={index === total - 1}
+            disabled={locked || index === total - 1}
             aria-label="Next split"
           >
             Next →
@@ -58,35 +58,6 @@ function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
         <StatusBadge firstFailingI={firstFailingI} />
       </p>
 
-      <div className="pump-controls">
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => setI(i - 1)}
-          disabled={i === 0}
-        >
-          − Pump down
-        </button>
-        <span className="pump-i mono" aria-live="polite">
-          i = {i}
-        </span>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => setI(i + 1)}
-          disabled={i === maxI}
-        >
-          + Pump up
-        </button>
-        {current && (
-          <span className={current.inLanguage ? 'pump-status in' : 'pump-status out'}>
-            {current.inLanguage ? '✓ in L' : '✗ not in L'}
-          </span>
-        )}
-      </div>
-
-      <PumpVisualizer split={split} i={i} />
-
       <h3 className="pump-list-title">
         <span className="mono">
           <b className="c-x">x</b>
@@ -95,7 +66,7 @@ function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
           </b>
           <b className="c-z">z</b>
         </span>{' '}
-        for i = 0 to {maxI}
+        for i = 0 to {results.length - 1}
       </h3>
       <ol className="pump-list">
         {results.map((r) => {
@@ -105,7 +76,7 @@ function SplitDetail({ analysis, index, total, maxI, onSelect }: Props) {
 
           return (
             <li key={r.i} className={className}>
-              <button type="button" onClick={() => setI(r.i)} aria-pressed={r.i === i}>
+              <button type="button" onClick={() => onPickI(r.i)} aria-pressed={r.i === i} disabled={locked}>
                 <span className="mono pump-row-i">i = {r.i}</span>
                 <span className="pump-row-string">
                   <PumpedText split={split} i={r.i} compact={r.string.length > LONG_STRING} />

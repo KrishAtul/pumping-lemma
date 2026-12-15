@@ -1,11 +1,9 @@
 import { useEffect, useId, useState } from 'react'
-import { motion } from 'framer-motion'
 import { accepts, evenZerosDfa, findFirstRepeat, isBinary, loopSplit, runDfa } from '../logic/dfa'
 import type { Symbol01 } from '../logic/dfa'
 import { MAX_W_LENGTH } from '../logic/pumping'
 import Part from './Part'
 import PumpedText from './PumpedText'
-import { useSmoothTransition } from './motion'
 
 const dfa = evenZerosDfa
 const P = dfa.states.length
@@ -78,7 +76,6 @@ function DfaTab() {
   const [w, setW] = useState('00001')
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const transition = useSmoothTransition()
   const inputId = useId()
   // ids for the arrow heads, without the colons React puts in useId
   const markerBase = useId().replace(/:/g, '')
@@ -199,12 +196,11 @@ function DfaTab() {
             })}
 
             {/* the ring that follows the current state */}
-            <motion.circle
+            {/* it slides with a CSS transition on transform */}
+            <circle
               className="dfa-cursor"
               r={R + 9}
-              initial={false}
-              animate={{ cx: POS[current].x, cy: POS[current].y }}
-              transition={transition}
+              style={{ transform: `translate(${POS[current].x}px, ${POS[current].y}px)` }}
             />
 
             {dfa.states.map((state) => {

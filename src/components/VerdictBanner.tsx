@@ -1,6 +1,5 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import type { Verdict } from '../logic/types'
-import { useSmoothTransition } from './motion'
+import AnimatedNumber from './AnimatedNumber'
 
 interface Props {
   verdict: Verdict
@@ -10,19 +9,14 @@ interface Props {
 }
 
 function VerdictBanner({ verdict, breaking, total, maxI }: Props) {
-  const transition = useSmoothTransition()
   const allFail = verdict === 'ALL_SPLITS_FAIL'
 
   return (
     <div aria-live="polite">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
+        {/* a new key when the verdict flips, so the CSS entry animation plays again */}
+        <div
           key={verdict}
-          className={allFail ? 'verdict verdict-fail' : 'verdict verdict-survive'}
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          transition={transition}
+          className={allFail ? 'verdict verdict-fail anim-fade-slide' : 'verdict verdict-survive anim-fade-slide'}
         >
           <span className="verdict-icon" aria-hidden="true">
             {allFail ? '✗' : '!'}
@@ -32,7 +26,7 @@ function VerdictBanner({ verdict, breaking, total, maxI }: Props) {
               ? 'Every split breaks, so L is NOT regular'
               : 'Some split survives, so the lemma gives no contradiction (this does not prove L is regular)'}
             <small>
-              {breaking} of {total} splits break (checking i = 0 to {maxI}).
+              <AnimatedNumber value={breaking} /> of <AnimatedNumber value={total} /> splits break (checking i = 0 to {maxI}).
             </small>
             {allFail && (
               <small className="verdict-note">
@@ -41,8 +35,7 @@ function VerdictBanner({ verdict, breaking, total, maxI }: Props) {
               </small>
             )}
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
     </div>
   )
 }

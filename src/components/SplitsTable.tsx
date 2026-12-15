@@ -1,5 +1,9 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
+import { staggerIn } from '../animations/animations'
+import type { SplitMark } from '../logic/proof'
 import type { SplitAnalysis } from '../logic/types'
+import AnimatedNumber from './AnimatedNumber'
 import Part from './Part'
 import PumpedText from './PumpedText'
 import StatusBadge from './StatusBadge'
@@ -11,9 +15,18 @@ interface Props {
   analyses: SplitAnalysis[]
   selected: number
   onSelect: (index: number) => void
+  // red crosses from the running proof (empty when no proof is running)
+  marks: Record<number, SplitMark>
 }
 
-function SplitsTable({ analyses, selected, onSelect }: Props) {
+function SplitsTable({ analyses, selected, onSelect, marks }: Props) {
+  const bodyRef = useRef<HTMLTableSectionElement>(null)
+
+  // every time a new list of splits is made, the rows come in one by one
+  useLayoutEffect(() => {
+    if (bodyRef.current) staggerIn([...bodyRef.current.rows])
+  }, [analyses])
+
   function handleKey(e: KeyboardEvent<HTMLTableRowElement>, index: number) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -23,7 +36,9 @@ function SplitsTable({ analyses, selected, onSelect }: Props) {
 
   return (
     <section className="card splits" aria-labelledby="splits-title">
-      <h2 id="splits-title">All splits ({analyses.length})</h2>
+      <h2 id="splits-title">
+        All splits (<AnimatedNumber value={analyses.length} />)
+      </h2>
       <p className="hint">Click a row to see that split pumped up and down.</p>
       <div className="table-wrap">
         <table>
@@ -47,7 +62,7 @@ function SplitsTable({ analyses, selected, onSelect }: Props) {
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={bodyRef}>
             {analyses.map((a, index) => (
               <tr
                 key={`${a.split.x.length}-${a.split.y.length}`}
@@ -57,7 +72,14 @@ function SplitsTable({ analyses, selected, onSelect }: Props) {
                 onClick={() => onSelect(index)}
                 onKeyDown={(e) => handleKey(e, index)}
               >
-                <td className="row-num">{index + 1}</td>
+                <td className="row-num">
+                  {index + 1}
+                  {marks[index] === 'BROKEN' && (
+                    <span className="stamp" aria-label="broken">
+                      ✗
+                    </span>
+                  )}
+                </td>
                 <td>
                   <Part text={a.split.x} kind="x" compact />
                 </td>
