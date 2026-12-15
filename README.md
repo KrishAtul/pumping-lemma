@@ -20,11 +20,11 @@ There is a score counter, a "New round" button and a hint button that shows the 
 
 ## Languages
 
-- `0^n 1^n`
-- Palindromes over `{0,1}`
-- `ss`
-- `0^(n^2)`
-- `0^m 1^n` with `m > n`
+- { 0ⁿ1ⁿ | n ≥ 0 }
+- Palindromes over {0, 1}
+- { ss | s ∈ {0, 1}* }
+- { 0ⁿ² | n ≥ 0 }
+- { 0ᵐ1ⁿ | m > n }
 - Even number of 0s (regular, so it never breaks)
 
 ## Running it

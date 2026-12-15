@@ -6,7 +6,7 @@ import SplitDetail from './SplitDetail'
 import SplitsTable from './SplitsTable'
 import VerdictBanner from './VerdictBanner'
 import { findLanguage, languages } from '../logic/languages'
-import { analyzeAll, checkInput } from '../logic/pumping'
+import { analyzeAll, checkInput, getAllSplits } from '../logic/pumping'
 import type { InputProblem } from '../logic/types'
 
 const MIN_P = 1
@@ -14,12 +14,18 @@ const MAX_P = 12
 const MAX_I = 5
 const START_P = 4
 
+// We open on the trace from slide 9: w = 00001111 split as x = 0, y = 00, z = 01111
+function slideNineSplit(w: string): number {
+  const index = getAllSplits(w, START_P).findIndex((s) => s.x === '0' && s.y === '00')
+  return Math.max(index, 0)
+}
+
 // The first tab: pick any language, p and w and look at every split
 function ExploreTab() {
   const [langId, setLangId] = useState(languages[0].id)
   const [pText, setPText] = useState(String(START_P))
   const [w, setW] = useState(() => languages[0].suggestW(START_P))
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useState(() => slideNineSplit(languages[0].suggestW(START_P)))
   const detailRef = useRef<HTMLDivElement>(null)
   const reduceMotion = useReducedMotion()
 

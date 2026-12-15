@@ -57,26 +57,69 @@ function isBetterForAdversary(a: SplitAnalysis, b: SplitAnalysis): boolean {
   return failA > failB
 }
 
-// The standard w for each language, with a short reason why it works
-export function hintFor(lang: Language, p: number): { w: string; why: string } {
+// The standard w for each language, written the same way as slides 8 and 10:
+// which w to choose, which i to pump with, and why the result falls out of L.
+export interface Hint {
+  w: string
+  // the i from the slides, or null when no i can work (a regular language)
+  i: number | null
+  choose: string
+  pump: string
+  result: string
+}
+
+export function hintFor(lang: Language, p: number): Hint {
   const w = lang.suggestW(p)
   switch (lang.id) {
     case 'zero-n-one-n':
-      return { w, why: 'Use 0^p 1^p. Since |xy| ≤ p, y is only 0s, so pumping changes the 0s but not the 1s.' }
+      return {
+        w,
+        choose: 'w = 0ᵖ1ᵖ. Since |xy| ≤ p, y = 0ᵏ sits inside the block of 0s.',
+        i: 2,
+        pump: 'i = 2, adding k extra 0s',
+        result: '0ᵖ⁺ᵏ1ᵖ has more 0s than 1s',
+      }
     case 'palindromes':
-      return { w, why: 'Use 0^p 1 0^p. y is stuck in the first block of 0s, so pumping breaks the mirror.' }
+      return {
+        w,
+        choose: 'w = 0ᵖ10ᵖ',
+        i: 0,
+        pump: 'i = 0, removing 0s from the first block',
+        result: '0ᵖ⁻ᵏ10ᵖ is not a palindrome',
+      }
     case 'ss':
-      return { w, why: 'Use 0^p 1 0^p 1. y is only 0s from the first half, so pumping makes the two halves different.' }
+      return {
+        w,
+        choose: 'w = 0ᵖ10ᵖ1',
+        i: 2,
+        pump: 'i = 2, adding k extra 0s at the front',
+        result: '0ᵖ⁺ᵏ10ᵖ1 has no two equal halves',
+      }
     case 'zero-n-squared':
-      return { w, why: 'Use 0^(p²). With i = 2 the length is between p² + 1 and p² + p, which is less than (p+1)², so it is not a square.' }
+      return {
+        w,
+        choose: 'w = 0ᵖ²',
+        i: 2,
+        pump: 'i = 2, the length becomes p² + k',
+        result: 'p² < p² + k < (p + 1)², so it is not a square',
+      }
     case 'zero-m-one-n-m-gt-n':
-      return { w, why: 'Use 0^(p+1) 1^p. y is only 0s, so pump down with i = 0 and there are no longer more 0s than 1s.' }
+      return {
+        w,
+        choose: 'w = 0ᵖ⁺¹1ᵖ',
+        i: 0,
+        pump: 'i = 0 (pump down)',
+        result: '0ᵖ⁺¹⁻ᵏ1ᵖ has no more 0s than 1s',
+      }
     default:
       return {
         w,
-        why: lang.isRegular
-          ? 'This language is regular, so no w can beat the adversary. Try it and watch it survive.'
-          : 'Try a w where y is forced into one part of the string.',
+        choose: 'any w in L',
+        i: null,
+        pump: 'any i',
+        result: lang.isRegular
+          ? 'this language is regular, so the adversary can always find a split that survives'
+          : 'pick w so that |xy| ≤ p fixes where y is',
       }
   }
 }

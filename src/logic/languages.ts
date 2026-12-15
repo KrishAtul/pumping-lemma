@@ -15,7 +15,7 @@ function countChar(s: string, c: string): number {
 
 export const zeroNOneN: Language = {
   id: 'zero-n-one-n',
-  name: '0^n 1^n',
+  name: '{ 0ⁿ1ⁿ | n ≥ 0 }',
   description: 'Some 0s followed by the same number of 1s.',
   isRegular: false,
   suggestW: (p) => '0'.repeat(p) + '1'.repeat(p),
@@ -28,7 +28,7 @@ export const zeroNOneN: Language = {
 
 export const palindromes: Language = {
   id: 'palindromes',
-  name: 'Palindromes',
+  name: 'Palindromes over {0, 1}',
   description: 'Strings over {0,1} that read the same forwards and backwards.',
   isRegular: false,
   // 0^p 1 0^p, the 1 in the middle stops us from just pumping 0s
@@ -41,7 +41,7 @@ export const palindromes: Language = {
 
 export const doubledStrings: Language = {
   id: 'ss',
-  name: 'ss',
+  name: '{ ss | s ∈ {0, 1}* }',
   description: 'A string over {0,1} written twice in a row.',
   isRegular: false,
   suggestW: (p) => {
@@ -58,7 +58,7 @@ export const doubledStrings: Language = {
 
 export const squareZeros: Language = {
   id: 'zero-n-squared',
-  name: '0^(n^2)',
+  name: '{ 0ⁿ² | n ≥ 0 }',
   description: 'Strings of 0s whose length is a perfect square.',
   isRegular: false,
   suggestW: (p) => '0'.repeat(p * p),
@@ -71,7 +71,7 @@ export const squareZeros: Language = {
 
 export const moreZerosThanOnes: Language = {
   id: 'zero-m-one-n-m-gt-n',
-  name: '0^m 1^n, m > n',
+  name: '{ 0ᵐ1ⁿ | m > n }',
   description: 'Some 0s followed by some 1s, with more 0s than 1s.',
   isRegular: false,
   // only one extra 0, so pumping down (i = 0) breaks it

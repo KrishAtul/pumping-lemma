@@ -19,7 +19,21 @@ import { useSmoothTransition } from './motion'
 
 const I_VALUES = Array.from({ length: GAME_MAX_I + 1 }, (_, i) => i)
 
-const STEPS = ['Adversary picks p', 'You pick w', 'Adversary splits, you pick i', 'See who wins']
+// the five steps of the game, same as the table on slide 7
+const STEPS: { who: 'Adversary' | 'You'; action: string }[] = [
+  { who: 'Adversary', action: 'Picks the pumping length p' },
+  { who: 'You', action: 'Choose a string w ∈ L with |w| ≥ p' },
+  { who: 'Adversary', action: 'Splits w = xyz with |xy| ≤ p and |y| ≥ 1' },
+  { who: 'You', action: 'Choose a value i ≥ 0' },
+  { who: 'You', action: 'Show xyⁱz ∉ L → contradiction' },
+]
+
+const GOLDEN_RULES = [
+  'You never choose p, keep it as a variable',
+  'Your w must defeat every possible split',
+  'One value of i that breaks the string is enough',
+  'Pick w so that |xy| ≤ p fixes where y is',
+]
 
 function GameTab() {
   const [state, dispatch] = useReducer(gameReducer, languages[0].id, (id) =>
@@ -38,7 +52,8 @@ function GameTab() {
   const chosen = adversary?.results.find((r) => r.i === state.chosenI) ?? null
   const hint = hintFor(lang, state.p)
   const showHint = hintRound === state.round
-  const currentStep = phase === 'PICK_W' ? 1 : phase === 'PICK_I' ? 2 : 3
+  // steps 1 and 3 are the adversary's, they happen on their own
+  const currentStep = phase === 'PICK_W' ? 1 : phase === 'PICK_I' ? 3 : 4
 
   function messageFor(problem: InputProblem): string {
     switch (problem) {
@@ -118,86 +133,110 @@ function GameTab() {
       <ol className="steps" aria-label="Game steps">
         {STEPS.map((step, k) => (
           <li
-            key={step}
+            key={step.action}
             className={k < currentStep ? 'step step-done' : k === currentStep ? 'step step-now' : 'step'}
             aria-current={k === currentStep ? 'step' : undefined}
           >
             <span className="step-num">{k + 1}</span>
-            {step}
+            <span className="step-text">
+              <span className={step.who === 'You' ? 'step-who step-who-you' : 'step-who'}>{step.who}</span>
+              {step.action}
+            </span>
           </li>
         ))}
       </ol>
 
-      <section className="card" aria-labelledby="pick-w-title">
-        <h2 id="pick-w-title">Your move: pick w</h2>
-        <p className="hint">
-          w must be in L and at least p = {state.p} characters long. Pick it so that every split can be
-          broken.
-        </p>
-        <form className="w-row game-w" onSubmit={submitW}>
-          <label htmlFor={wInputId} className="sr-only">
-            w
-          </label>
-          <input
-            id={wInputId}
-            type="text"
-            className="mono"
-            spellCheck={false}
-            autoComplete="off"
-            maxLength={60}
-            placeholder="type w here"
-            value={state.wText}
-            readOnly={phase !== 'PICK_W'}
-            onChange={(e) => dispatch({ type: 'SET_W', w: e.target.value.replace(/\s/g, '') })}
-          />
-          <button type="submit" className="btn" disabled={phase !== 'PICK_W'}>
-            Lock in w
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => setHintRound(showHint ? null : state.round)}
-            aria-expanded={showHint}
-          >
-            {showHint ? 'Hide hint' : 'Hint'}
-          </button>
-        </form>
-        <p className="hint">|w| = {state.wText.length}</p>
-
-        <ul className="warnings" aria-live="polite">
-          {state.problems.map((problem) => (
-            <li key={problem} className="warning">
-              ⚠ {messageFor(problem)}
-            </li>
-          ))}
-        </ul>
-
-        <AnimatePresence initial={false}>
-          {showHint && (
-            <motion.div
-              className="hint-box"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={transition}
+      <div className="game-main">
+        <section className="card" aria-labelledby="pick-w-title">
+          <h2 id="pick-w-title">Your move: pick w</h2>
+          <p className="hint">
+            w must be in L and at least p = {state.p} characters long. Pick it so that every split can be
+            broken.
+          </p>
+          <form className="w-row game-w" onSubmit={submitW}>
+            <label htmlFor={wInputId} className="sr-only">
+              w
+            </label>
+            <input
+              id={wInputId}
+              type="text"
+              className="mono"
+              spellCheck={false}
+              autoComplete="off"
+              maxLength={60}
+              placeholder="type w here"
+              value={state.wText}
+              readOnly={phase !== 'PICK_W'}
+              onChange={(e) => dispatch({ type: 'SET_W', w: e.target.value.replace(/\s/g, '') })}
+            />
+            <button type="submit" className="btn" disabled={phase !== 'PICK_W'}>
+              Lock in w
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setHintRound(showHint ? null : state.round)}
+              aria-expanded={showHint}
             >
-              <p>
-                <b>Standard choice:</b> <span className="mono hint-w">{hint.w}</span>
-              </p>
-              <p>{hint.why}</p>
-              {phase === 'PICK_W' && (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => dispatch({ type: 'SET_W', w: hint.w })}
-                >
-                  Use this w
-                </button>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
+              {showHint ? 'Hide hint' : 'Hint'}
+            </button>
+          </form>
+          <p className="hint">|w| = {state.wText.length}</p>
+
+          <ul className="warnings" aria-live="polite">
+            {state.problems.map((problem) => (
+              <li key={problem} className="warning">
+                ⚠ {messageFor(problem)}
+              </li>
+            ))}
+          </ul>
+
+          <AnimatePresence initial={false}>
+            {showHint && (
+              <motion.div
+                className="hint-box"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={transition}
+              >
+                <dl className="hint-list">
+                  <dt>Choose</dt>
+                  <dd>{hint.choose}</dd>
+                  <dt>Pump</dt>
+                  <dd>{hint.pump}</dd>
+                  <dt>Result</dt>
+                  <dd>{hint.result}</dd>
+                </dl>
+                <p>
+                  For p = {state.p} that is <span className="mono hint-w">{hint.w}</span>
+                </p>
+                {phase === 'PICK_W' && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => dispatch({ type: 'SET_W', w: hint.w })}
+                  >
+                    Use this w
+                  </button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
+
+        <section className="card golden" aria-labelledby="golden-title">
+          <h2 id="golden-title">Golden Rules</h2>
+          <ul className="golden-list">
+            {GOLDEN_RULES.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+          <p className="golden-foot">
+            If every allowed split fails for some i, the assumption “L is regular” must be false.
+          </p>
+        </section>
+      </div>
 
       {adversary && (
         <section className="card" aria-labelledby="split-title">

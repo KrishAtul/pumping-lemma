@@ -2,33 +2,33 @@ interface Props {
   maxI: number
 }
 
-// The three things a split has to do for the pumping lemma
+// The formal statement of the lemma, worded like slide 6
 function RulesPanel({ maxI }: Props) {
   return (
     <section className="card rules" aria-labelledby="rules-title">
       <h2 id="rules-title">Rules</h2>
       <p className="rules-intro">
-        If L is regular, every long enough w can be split into{' '}
+        If L is regular, there is a p ≥ 1 such that every w ∈ L with |w| ≥ p can be split as{' '}
         <span className="mono">
-          <b className="c-x">x</b>
+          w = <b className="c-x">x</b>
           <b className="c-y">y</b>
           <b className="c-z">z</b>
         </span>{' '}
-        so that:
+        where:
       </p>
       <ol className="rules-list">
         <li>
           <span className="mono rule-formula">
             |<b className="c-y">y</b>| ≥ 1
           </span>
-          <span className="rule-text">y is not empty</span>
+          <span className="rule-text">The pumped part is never empty</span>
         </li>
         <li>
           <span className="mono rule-formula">
             |<b className="c-x">x</b>
             <b className="c-y">y</b>| ≤ p
           </span>
-          <span className="rule-text">y sits in the first p characters</span>
+          <span className="rule-text">The loop lies within the first p symbols</span>
         </li>
         <li>
           <span className="mono rule-formula">
@@ -38,9 +38,16 @@ function RulesPanel({ maxI }: Props) {
             </b>
             <b className="c-z">z</b> ∈ L
           </span>
-          <span className="rule-text">for every i ≥ 0 (we check i = 0 to {maxI})</span>
+          <span className="rule-text">
+            for every i ≥ 0: repeating or removing y keeps the string in L (we check i = 0 to{' '}
+            {maxI})
+          </span>
         </li>
       </ol>
+      <p className="rules-foot">
+        <b>Contrapositive:</b> if some long string in L cannot be pumped this way, then L is not
+        regular.
+      </p>
     </section>
   )
 }

@@ -1,6 +1,7 @@
 function Header() {
   return (
     <header className="header">
+      <span className="header-kicker">Theory of Computation</span>
       <h1>Pumping Lemma Playground</h1>
       <p>
         Pick a language, a pumping length <b>p</b> and a string <b>w</b>. Then we try every way to

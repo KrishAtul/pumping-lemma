@@ -67,7 +67,8 @@ describe('hintFor', () => {
         const hint = hintFor(lang, p)
         expect(lang.isMember(hint.w)).toBe(true)
         expect(hint.w.length).toBeGreaterThanOrEqual(p)
-        expect(hint.why.length).toBeGreaterThan(0)
+        expect(hint.choose.length).toBeGreaterThan(0)
+        expect(hint.pump).toMatch(/i/)
       }
     }
   })
@@ -79,6 +80,26 @@ describe('hintFor', () => {
         expect(best.firstFailingI, `${lang.name} p = ${p}`).not.toBeNull()
       }
     }
+  })
+})
+
+describe('hint i from the slides', () => {
+  it('breaks every allowed split of the hinted w', () => {
+    for (const lang of languages.filter((l) => !l.isRegular)) {
+      for (let p = 1; p <= 8; p++) {
+        const hint = hintFor(lang, p)
+        expect(hint.i, lang.name).not.toBeNull()
+        const { analyses } = analyzeAll(hint.w, p, lang)
+        for (const a of analyses) {
+          const pumped = a.results.find((r) => r.i === hint.i)
+          expect(pumped?.inLanguage, `${lang.name} p = ${p} y = ${a.split.y}`).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('has no i for the regular language', () => {
+    expect(hintFor(evenZeros, 4).i).toBeNull()
   })
 })
 
