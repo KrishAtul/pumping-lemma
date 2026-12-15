@@ -380,6 +380,12 @@ button:focus-visible,
   color: var(--text);
 }
 
+.verdict small.verdict-note {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 .verdict-fail {
   background: var(--bad-bg);
   color: var(--bad);

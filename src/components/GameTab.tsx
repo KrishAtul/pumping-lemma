@@ -252,6 +252,12 @@ function GameTab() {
                     {won
                       ? 'You win, the language is not regular'
                       : 'The adversary survived, try another i or another w'}
+                    {won && (
+                      <small className="verdict-note">
+                        You beat p = {state.p}. The proof works because the same kind of w wins for
+                        every p, so try a new round and win again.
+                      </small>
+                    )}
                   </div>
                 </div>
 

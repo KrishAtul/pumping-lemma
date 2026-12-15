@@ -34,6 +34,12 @@ function VerdictBanner({ verdict, breaking, total, maxI }: Props) {
             <small>
               {breaking} of {total} splits break (checking i = 0 to {maxI}).
             </small>
+            {allFail && (
+              <small className="verdict-note">
+                This is for one p. The full proof needs a w like this for every p, which is why we
+                write w in terms of p.
+              </small>
+            )}
           </div>
         </motion.div>
       </AnimatePresence>
